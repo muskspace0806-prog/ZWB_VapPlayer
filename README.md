@@ -46,7 +46,7 @@ platform :ios, '13.0'
 use_frameworks!
 
 target 'YourApp' do
-  pod 'ZWBVapPlayer'
+  pod 'ZWBVapPlayer', :git => 'https://github.com/muskspace0806-prog/ZWB_VapPlayer.git'
 end
 ```
 
