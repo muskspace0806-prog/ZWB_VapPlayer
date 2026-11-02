@@ -30,7 +30,7 @@ vapView.play(
 - Swift-first API for local files, bundle files, and remote URLs.
 - Automatic remote video and image caching.
 - Short hash cache file names to avoid VAP audio and special-path issues.
-- One replacement model for text, local images, and remote images.
+- One replacement model for text with either the material's default color or an explicit color, local images, and remote images.
 - Infinite-loop lifecycle recovery: when the view leaves and returns to a window, the wrapper restarts the current loop.
 - Default `aspectFit` rendering based on VAP `vapc.info.w/h` to avoid stretching.
 - CocoaPods integration with Tencent's official `QGVAPlayer 1.0.19`.
@@ -46,7 +46,7 @@ platform :ios, '13.0'
 use_frameworks!
 
 target 'YourApp' do
-  pod 'ZWBVapPlayer', :git => 'https://github.com/muskspace0806-prog/ZWB_VapPlayer.git'
+  pod 'ZWBVapPlayer', :git => 'https://github.com/muskspace0806-prog/ZWB_VapPlayer.git', :tag => '0.1.1'
 end
 ```
 
@@ -77,7 +77,7 @@ Or add it in `Package.swift`:
 ```swift
 .package(
     url: "https://github.com/muskspace0806-prog/ZWB_VapPlayer.git",
-    from: "0.1.0"
+    from: "0.1.1"
 )
 ```
 
@@ -108,8 +108,8 @@ vapView.play(
     .remote(URL(string: "https://res.gimmelive.net/def/pic/1780563698921?imageslim")!),
     options: .init(loopMode: .forever, contentMode: .aspectFit),
     replacements: [
-        "sTxt": .text("Swift user"),
-        "sImg": .imageURL(URL(string: "https://example.com/avatar.png")!)
+        "sTxt1": .styledText("Swift user", color: .systemRed),
+        "savatar1": .imageURL(URL(string: "https://example.com/avatar.png")!)
     ]
 )
 ```
@@ -151,15 +151,20 @@ vapView.play(
     .remote(videoURL),
     options: .init(loopMode: .forever),
     replacements: [
-        "sTxt1": .text("User name"),
+        // Uses the supplied color for this text resource.
+        "sTxt1": .styledText("User name", color: .systemPink),
+        // Image resources accept UIImage or a remote URL.
         "savatar1": .imageURL(avatarURL)
     ]
 )
 ```
 
+To keep the color configured in the material, replace `.styledText("User name", color: .systemPink)` with `.text("User name")`.
+
 Replacement rules:
 
 - Text resources are replaced only with text values.
+- `.text(String)` keeps the color configured in the material; `.styledText(_:color:)` sets an explicit color.
 - Image resources support `UIImage` and remote `URL`.
 - Unmatched image requests return `nil, nil, nil` to avoid official merge-flow issues.
 - Remote URLs are percent-encoded before download.

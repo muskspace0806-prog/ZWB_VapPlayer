@@ -29,11 +29,13 @@ final class ZWBVapDemoViewController: UIViewController {
     }
 
     func playLocalDemo() {
+        guard let avatar = UIImage(systemName: "person.crop.circle.fill") else { return }
         vapView.play(
             .bundle(name: "video", subdirectory: "VAPLocalDemo"),
             options: .init(loopMode: .once, contentMode: .aspectFit),
             replacements: [
-                "sTxt": .text("Local demo")
+                "sTxt1": .styledText("Local demo", color: .systemRed),
+                "savatar1": .image(avatar)
             ]
         )
     }
@@ -43,8 +45,8 @@ final class ZWBVapDemoViewController: UIViewController {
             .remote(videoURL),
             options: .init(loopMode: .forever, contentMode: .aspectFit),
             replacements: [
-                "sTxt": .text("Remote loop"),
-                "sImg": .imageURL(avatarURL)
+                "sTxt1": .styledText("Remote loop", color: .systemBlue),
+                "savatar1": .imageURL(avatarURL)
             ]
         )
     }

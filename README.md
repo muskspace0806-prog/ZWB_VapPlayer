@@ -30,7 +30,7 @@ vapView.play(
 - Swift 风格播放 API，支持本地文件、Bundle 文件、远程 URL。
 - 自动缓存远程视频和远程图片。
 - 缓存文件名使用短 hash，规避 VAP 音频和特殊路径相关问题。
-- 统一素材替换模型，支持文本、本地图片、远程图片。
+- 统一素材替换模型，支持保留素材默认文字颜色、指定文字颜色、本地图片和远程图片。
 - 无限循环场景生命周期恢复：View 离开窗口时停止，返回后自动重新开始本轮动画。
 - 默认使用 `aspectFit`，按 VAP `vapc.info.w/h` 计算显示比例，避免拉伸变形。
 - CocoaPods 依赖 Tencent 官方 `QGVAPlayer 1.0.19`。
@@ -46,7 +46,7 @@ platform :ios, '13.0'
 use_frameworks!
 
 target 'YourApp' do
-  pod 'ZWBVapPlayer', :git => 'https://github.com/muskspace0806-prog/ZWB_VapPlayer.git'
+  pod 'ZWBVapPlayer', :git => 'https://github.com/muskspace0806-prog/ZWB_VapPlayer.git', :tag => '0.1.1'
 end
 ```
 
@@ -75,7 +75,7 @@ https://github.com/muskspace0806-prog/ZWB_VapPlayer.git
 ```swift
 .package(
     url: "https://github.com/muskspace0806-prog/ZWB_VapPlayer.git",
-    from: "0.1.0"
+    from: "0.1.1"
 )
 ```
 
@@ -106,8 +106,8 @@ vapView.play(
     .remote(URL(string: "https://res.gimmelive.net/def/pic/1780563698921?imageslim")!),
     options: .init(loopMode: .forever, contentMode: .aspectFit),
     replacements: [
-        "sTxt": .text("Swift user"),
-        "sImg": .imageURL(URL(string: "https://example.com/avatar.png")!)
+        "sTxt1": .styledText("Swift user", color: .systemRed),
+        "savatar1": .imageURL(URL(string: "https://example.com/avatar.png")!)
     ]
 )
 ```
@@ -149,15 +149,20 @@ vapView.play(
     .remote(videoURL),
     options: .init(loopMode: .forever),
     replacements: [
-        "sTxt1": .text("用户昵称"),
+        // 显式指定替换文字颜色
+        "sTxt1": .styledText("用户昵称", color: .systemPink),
+        // UIImage 或 URL 都可以替换图片资源
         "savatar1": .imageURL(avatarURL)
     ]
 )
 ```
 
+如果要保留素材里的默认文字颜色，将 `.styledText("用户昵称", color: .systemPink)` 改成 `.text("用户昵称")`。
+
 替换规则：
 
 - 文本资源只替换文本。
+- `.text(String)` 保留素材配置里的文字颜色；`.styledText(_:color:)` 使用指定颜色。
 - 图片资源支持 `UIImage` 和远程 `URL`。
 - 未匹配图片时返回 `nil, nil, nil`，避免官方融合流程异常。
 - 远程 URL 下载前会做百分号编码。

@@ -84,24 +84,29 @@ final class ZWBVapDelegateAdapter: NSObject, VAPWrapViewDelegate, HWDMP4PlayDele
         let type = resourceType(info)
         let key = matchedReplacementKey(tag: tag, info: info)
 
+        // The replacement value itself is authoritative. Some QGVAPlayer builds
+        // bridge the Objective-C string enum differently, so an unfamiliar type
+        // description must not discard a valid text replacement.
+        if let key, let replacement = replacements[key] {
+            switch replacement {
+            case .text(let value):
+                return type == .image ? tag : value
+            case .styledText(let value, color: let color):
+                guard type != .image else { return tag }
+                info.color = color
+                return value
+            case .image:
+                return type == .text ? "" : key
+            case .imageURL(let url):
+                return type == .text ? "" : url.absoluteString
+            }
+        }
+
         switch type {
         case .text:
-            guard let key, case .text(let value) = replacements[key] else {
-                return ""
-            }
-            return value
+            return ""
         case .image:
-            guard let key, let replacement = replacements[key] else {
-                return tag
-            }
-            switch replacement {
-            case .text:
-                return tag
-            case .image:
-                return key
-            case .imageURL(let url):
-                return url.absoluteString
-            }
+            return tag
         case .other:
             return ""
         }
@@ -120,7 +125,7 @@ final class ZWBVapDelegateAdapter: NSObject, VAPWrapViewDelegate, HWDMP4PlayDele
         }
 
         switch replacement {
-        case .text:
+        case .text(_), .styledText(_, color: _):
             completionBlock(nil, nil, nil)
         case .image(let image):
             completionBlock(image, nil, urlString)

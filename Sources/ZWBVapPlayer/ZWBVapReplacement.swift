@@ -2,6 +2,7 @@ import UIKit
 
 public enum ZWBVapReplacement {
     case text(String)
+    case styledText(String, color: UIColor)
     case image(UIImage)
     case imageURL(URL)
 }

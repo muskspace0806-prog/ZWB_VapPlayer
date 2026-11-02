@@ -110,8 +110,8 @@ class ViewController: UIViewController, HWDMP4PlayDelegate {
             .remote(videoURL),
             options: .init(loopMode: .forever),
             replacements: [
-                "sTxt": .text("Swift VAP"),
-                "sImg": .imageURL(avatarURL)
+                "sTxt1": .styledText("Swift VAP", color: .systemBlue),
+                "savatar1": .imageURL(avatarURL)
             ]
         )
     }
@@ -168,7 +168,7 @@ class ViewController: UIViewController, HWDMP4PlayDelegate {
 
     private func demoReplacements() -> [String: ZWBVapReplacement] {
         [
-            "sTxt1": .text("ZWBVapPlayer"),
+            "sTxt1": .styledText("ZWBVapPlayer", color: .systemPink),
             "savatar1": .image(makeDemoAvatar())
         ]
     }
